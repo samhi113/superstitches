@@ -151,7 +151,36 @@ function displayStats() {
         });
 
         // Build table
-        let html = "<table class='standingsTable'><thead><tr><th>Team</th><th>W</th><th>L</th><th>Win%</th><th>Rank</th><th>GL</th></tr></thead><tbody>";
+        switch (group) {
+          case 0:
+            var jerseyType = "Association";
+            break;
+
+          case 1:
+            var jerseyType = "Icon";
+            break;
+        
+          case 2:
+            var jerseyType = "Statement";
+            break;
+
+          case 3:
+            var jerseyType = "City";
+            break;
+
+          case 4:
+            var jerseyType = "Classic";
+            break;
+
+          case 5:
+            var jerseyType = "Specter";
+            break;
+
+          default:
+            break;
+        }
+
+        let html = `<div class="tableCont"><h3>${jerseyType}</h3><table class='standingsTable'><thead><th class="label">Team</th><th class="label">W</th><th class="label">L</th><th class="label">Win%</th><th class="label">Rank</th><th class="label">GL</th></th></thead><tbody>`;
 
         teams.forEach(team => {
             html += `<tr style="background-color: ${team.background}; color: ${team.color};">`;
@@ -163,7 +192,7 @@ function displayStats() {
             html += "</tr>";
         });
 
-        html += "</tbody></table>";
+        html += "</tbody></table></div>";
 
         data.innerHTML += html;
     }
