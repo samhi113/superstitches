@@ -36,14 +36,13 @@ async function getSpreadsheetValues(spreadsheetId, range, apiKey) {
 async function getSpreadsheetData(spreadsheetId, range, apiKey) {
   colors.length = 0;
 
+  //get valid URI strings for searches 
   const encodedRange = encodeURIComponent(range);
   const fields = encodeURIComponent(
     "sheets.data.rowData.values.userEnteredFormat(backgroundColor,textFormat.foregroundColor)"
   );
 
-  const url =
-    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}` +
-    `?ranges=${encodedRange}&fields=${fields}&key=${apiKey}`;
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?ranges=${encodedRange}&fields=${fields}&key=${apiKey}`;
 
   try {
     const response = await fetch(url);
@@ -54,15 +53,16 @@ async function getSpreadsheetData(spreadsheetId, range, apiKey) {
 
     const jsonData = await response.json();
     const rowData = jsonData.sheets?.[0]?.data?.[0]?.rowData ?? [];
-
     
     rowData.forEach((row) => {
         row.values?.forEach((cell) => {
+          //format contains all relevant info for cell formatting
             const format = cell.userEnteredFormat ?? {};
 
             const bg = format.backgroundColor ?? {};
             const text = format.textFormat?.foregroundColor ?? {};
 
+            //float to int/255-rgb format
             const toRGB = (color) => [
                 Math.round((color.red ?? 0) * 255),
                 Math.round((color.green ?? 0) * 255),
@@ -76,8 +76,6 @@ async function getSpreadsheetData(spreadsheetId, range, apiKey) {
         });
     });
 
-
-    // console.log(colors);
     var colorTemp = [];
 
     for (let i = 0; i < colors.length; i++) {
@@ -102,72 +100,70 @@ async function getSpreadsheetData(spreadsheetId, range, apiKey) {
 function displayStats() {
     data.innerHTML = "";
 
-    // Six groups of five columns
+    //Six types of jersey to grab, iterate through all
     for (let group = 0; group < 6; group++) {
 
         let teams = [];
 
         // Collect teams from all spreadsheet rows
         sheet.forEach((row, rowIndex) => {
-            const start = group * 5;
-            const entries = row.slice(start, start + 5);
+            const start = (group * 5);
+            const finalEntries = row.slice(0, 1);
+            const entries = row.slice(start + 1, start + 6);
 
             // Skip empty teams
-            if (entries.every(value =>
-                value == null || String(value).trim() === ""
-            )) {
-                return;
+            if (entries.every(value => value == null || String(value).trim() === "" )) {
+              return;
+            }
+
+            for (let j = 0; j < entries.length; j++) {
+              finalEntries.push(entries[j]);
             }
 
             // Get corresponding color
             const colorIndex = rowIndex * 30 + start;
 
             teams.push({
-                entries,
+                finalEntries,
                 background: colors[colorIndex]?.[0] ?? "transparent",
                 color: colors[colorIndex]?.[1] ?? "#000"
             });
         });
 
-        // Sort by fourth column (index 3), highest first
+        // Sort Priority:
+        // 1. Rank (col 5)
+        // 2. Wins (col 2)
+        // 3. Games Left (col 6)
+
+        // Sort by sixth column (Games Left), highest first
         teams.sort((a, b) => {
-            return Number(a.entries[3]) - Number(b.entries[3]);
+            return Number(b.finalEntries[5]) - Number(a.finalEntries[5]);
+        });
+
+        // Sort by second column (Wins), highest first
+        teams.sort((a, b) => {
+            return Number(b.finalEntries[1]) - Number(a.finalEntries[1]);
+        });
+
+        // Sort by fifth column (Rank), lowest first
+        teams.sort((a, b) => {
+            return Number(a.finalEntries[4]) - Number(b.finalEntries[4]);
         });
 
         // Build table
-        let html = `
-            <table class="standings-table">
-                <thead>
-                    <tr>
-                        <th>Team</th>
-                        <th>Stat 2</th>
-                        <th>Stat 3</th>
-                        <th>Stat 4</th>
-                        <th>Games Left</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
+        let html = "<table class='standingsTable'><thead><tr><th>Team</th><th>W</th><th>L</th><th>Win%</th><th>Rank</th><th>GL</th></tr></thead><tbody>";
 
         teams.forEach(team => {
-            html += `
-                <tr style="
-                    background-color: ${team.background};
-                    color: ${team.color};
-                ">
-            `;
+            html += `<tr style="background-color: ${team.background}; color: ${team.color};">`;
 
-            team.entries.forEach(value => {
+            team.finalEntries.forEach(value => {
                 html += `<td>${value ?? ""}</td>`;
             });
 
-            html += `</tr>`;
+            html += "</tr>";
         });
 
-        html += `
-                </tbody>
-            </table>
-        `;
+        html += "</tbody></table>";
 
         data.innerHTML += html;
     }
@@ -176,7 +172,7 @@ function displayStats() {
 function changeTeams() {
   getSpreadsheetData("125NfCJlym_sgl7LG49j49EzqwPZJQeOB6p_3Kul83sk", "Standings!B4:AE33", API_PRIVATE_KEY)
       .then( () => {
-        getSpreadsheetValues("125NfCJlym_sgl7LG49j49EzqwPZJQeOB6p_3Kul83sk", "Standings!B4:AE33", API_PRIVATE_KEY)
+        getSpreadsheetValues("125NfCJlym_sgl7LG49j49EzqwPZJQeOB6p_3Kul83sk", "Standings!A4:AE33", API_PRIVATE_KEY)
         .then( () => {
             displayStats();
         })
