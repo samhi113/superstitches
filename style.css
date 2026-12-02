@@ -93,6 +93,37 @@ select {
   width: 95vw;
 }
 
+.tableCont {
+  min-height: 45em;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+
+  h3 {
+    margin: 0;
+    font-size: 1.25em;
+  }
+}
+
+.standingsTable {
+  min-width: 25vw;
+  margin: 2.5vw;
+  margin-top: 0.5vw;
+  border-collapse: collapse;
+
+  th {
+    margin: 0;
+    font-size: 0.75em;
+    font-weight: bold;
+  }
+
+  td {
+    min-width: 3vw;
+    font-size: 0.75em;
+    text-align: center;
+  }
+}
+
 .row {
   justify-content: space-between;
   width: calc(20vw + 10em);
